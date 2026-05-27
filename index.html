@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABOUT MY LOCAL — 나의 동네를 우리로 만드는 힘</title>
+  <meta name="description" content="POL 위치 인증 기반 버블업 로직 지역 활성화 인구 테크 플랫폼. 진짜 내 동네 사람들이 만드는 살아있는 지역 정보." />
+  <!-- OG Tags -->
+  <meta property="og:title" content="ABOUT MY LOCAL" />
+  <meta property="og:description" content="나의 동네를 우리로 만드는 힘" />
+  <meta property="og:type" content="website" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #89e900;
+      --primary-dark: #6abf00;
+      --primary-light: #89e900;
+      --accent: #89e900;
+      --bg: #ffffff;
+      --bg2: #f7f7f7;
+      --bg3: #efefef;
+      --text: #222222;
+      --text-muted: #666666;
+      --border: #e2e2e2;
+      --glass: rgba(137,233,0,0.06);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 2px; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+    }
+    .nav-logo {
+      font-size: 1.1rem; font-weight: 900; letter-spacing: 0.06em;
+      color: var(--text);
+    }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a { font-size: 0.85rem; color: var(--text-muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--primary); color: var(--text);
+      padding: 0.45rem 1.1rem; border-radius: 6px;
+      font-size: 0.82rem; font-weight: 700;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--primary-dark); }
+
+    /* ===== SECTIONS ===== */
+    section { padding: 100px 5%; }
+    .section-label {
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: #555; font-weight: 700; margin-bottom: 1rem;
+      background: var(--primary); display: inline-block;
+      padding: 0.2rem 0.7rem; border-radius: 4px; color: #222;
+    }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.2; color: var(--text); }
+    h3 { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    .text-muted { color: var(--text-muted); }
+    .highlight { color: #5ab800; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      padding: 120px 5% 80px;
+      background: linear-gradient(160deg, #ffffff 60%, #f0ffe0 100%);
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: ''; position: absolute; top: -100px; right: -100px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(137,233,0,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #fff; border: 1.5px solid var(--primary);
+      padding: 0.35rem 1rem; border-radius: 999px;
+      font-size: 0.78rem; color: var(--text); margin-bottom: 2rem;
+      box-shadow: 0 2px 12px rgba(137,233,0,0.15);
+      font-weight: 600;
+    }
+    .hero-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+    #hero h1 {
+      font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.02em; margin-bottom: 1.5rem; color: var(--text);
+    }
+    #hero h1 .line2 {
+      color: transparent;
+      background: linear-gradient(90deg, #89e900, #5ab800);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.15rem); color: var(--text-muted);
+      max-width: 560px; margin: 0 auto 3rem; line-height: 1.8;
+    }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--primary); color: #222;
+      padding: 0.85rem 2rem; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 700;
+      border: none; cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 4px 16px rgba(137,233,0,0.3);
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(137,233,0,0.4); }
+    .btn-secondary {
+      background: #fff; color: var(--text);
+      padding: 0.85rem 2rem; border-radius: 8px;
+      font-size: 0.95rem; font-weight: 600;
+      border: 1.5px solid var(--border); cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-secondary:hover { border-color: var(--primary); background: #f9ffe6; }
+    .hero-meta {
+      margin-top: 4rem; display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+      background: #fff; border-radius: 16px; padding: 1.5rem 3rem;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .hero-meta-item { text-align: center; }
+    .hero-meta-item .num { font-size: 1.8rem; font-weight: 900; color: #222; }
+    .hero-meta-item .num sup { font-size: 1rem; color: var(--primary-dark); }
+    .hero-meta-item .label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .hero-scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite; }
+    .hero-scroll svg { opacity: 0.3; color: var(--text); }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ===== TRUST BAR ===== */
+    #trust-bar {
+      padding: 24px 5%; background: var(--primary);
+      border-top: none; border-bottom: none;
+    }
+    .trust-items { display: flex; gap: 2rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .trust-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.82rem; color: #333;
+    }
+    .trust-item svg { color: #333; flex-shrink: 0; }
+    .trust-item strong { color: #111; }
+
+    /* ===== ABOUT / PROBLEM ===== */
+    #about { background: var(--bg); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1100px; margin: 0 auto; }
+    .about-visual {
+      position: relative; display: flex; justify-content: center;
+    }
+    .bubble-demo {
+      position: relative; width: 280px; height: 280px;
+    }
+    .bubble {
+      position: absolute; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; text-align: center; padding: 10px;
+      animation: floatBubble 4s ease-in-out infinite;
+    }
+    .bubble-1 { width:70px;height:70px; background:#89e900; border:2px solid #89e900; top:120px;left:100px; color:#222; animation-delay:0s; }
+    .bubble-2 { width:95px;height:95px; background:rgba(137,233,0,0.35); border:2px solid rgba(137,233,0,0.6); top:80px;left:50px; color:#333; animation-delay:0.5s; }
+    .bubble-3 { width:115px;height:115px; background:rgba(137,233,0,0.15); border:2px solid rgba(137,233,0,0.35); top:30px;left:10px; color:#555; animation-delay:1s; }
+    .bubble-4 { width:140px;height:140px; background:rgba(137,233,0,0.06); border:2px dashed rgba(137,233,0,0.3); top:-15px;left:-30px; color:#888; animation-delay:1.5s; font-size:0.65rem; }
+    @keyframes floatBubble { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    .bubble-label {
+      position: absolute; bottom: 0; right: 0;
+      font-size: 0.7rem; color: var(--text-muted); text-align: right; line-height: 1.6;
+    }
+    .about-content p { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.8; }
+    .problem-list { list-style: none; margin-top: 1.5rem; }
+    .problem-list li {
+      display: flex; align-items: flex-start; gap: 0.8rem;
+      margin-bottom: 1rem; font-size: 0.9rem;
+    }
+    .problem-list li .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+
+    /* ===== HOW IT WORKS ===== */
+    #how {
+      background: var(--bg2);
+    }
+    .how-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+    .how-header p { color: var(--text-muted); margin-top: 1rem; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+    .step-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 2rem 1.5rem;
+      position: relative; transition: all 0.2s;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .step-card:hover { border-color: var(--primary); box-shadow: 0 6px 24px rgba(137,233,0,0.15); transform: translateY(-3px); }
+    .step-num {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.15em;
+      color: #888; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .step-num::after { content:''; flex:1; height:1px; background:var(--border); }
+    .step-card h3 { margin-bottom: 0.6rem; font-size: 1rem; color: var(--text); }
+    .step-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+    .step-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+    /* ===== FEATURES ===== */
+    #features { background: var(--bg); }
+    .features-header { text-align: center; max-width: 600px; margin: 0 auto 4rem; }
+    .features-header p { color: var(--text-muted); margin-top: 1rem; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .feature-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 2rem;
+      transition: all 0.2s;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 8px 28px rgba(137,233,0,0.15); }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 1.2rem; }
+    .feature-badge {
+      display: inline-block; background: var(--primary);
+      border-radius: 4px;
+      font-size: 0.65rem; letter-spacing: 0.1em; color: #222;
+      padding: 0.15rem 0.5rem; margin-bottom: 0.8rem; font-weight: 700;
+    }
+    .feature-card h3 { margin-bottom: 0.6rem; color: var(--text); }
+    .feature-card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.7; }
+
+    /* ===== STATS ===== */
+    #stats {
+      background: #222222;
+      border-top: none; border-bottom: none;
+      text-align: center;
+    }
+    #stats h2 { color: #fff; }
+    .stats-header { margin-bottom: 3rem; }
+    .stats-header p { color: rgba(255,255,255,0.5); margin-top: 0.5rem; }
+    .stats-header .section-label { background: var(--primary); color: #222; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; max-width: 900px; margin: 0 auto; }
+    .stat-card { padding: 2rem; border-right: 1px solid rgba(255,255,255,0.08); }
+    .stat-card:last-child { border-right: none; }
+    .stat-num { font-size: 2.8rem; font-weight: 900; color: var(--primary); letter-spacing: -0.02em; }
+    .stat-num sup { font-size: 1.2rem; }
+    .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 0.4rem; }
+    .stat-note { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 0.3rem; }
+
+    /* ===== TEAM ===== */
+    #team { background: var(--bg); }
+    .team-header { text-align: center; max-width: 560px; margin: 0 auto 4rem; }
+    .team-header p { color: var(--text-muted); margin-top: 1rem; }
+    .team-grid { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+    .team-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 2.5rem 2rem; text-align: center;
+      width: 280px; transition: all 0.2s;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .team-card:hover { border-color: var(--primary); box-shadow: 0 8px 28px rgba(137,233,0,0.15); }
+    .team-avatar {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(135deg, #e8f7cc, #c5f066);
+      margin: 0 auto 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; overflow: hidden;
+      border: 3px solid var(--primary);
+    }
+    .team-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .team-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.3rem; color: var(--text); }
+    .team-role { font-size: 0.8rem; color: #5ab800; font-weight: 700; margin-bottom: 1rem; letter-spacing: 0.05em; }
+    .team-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+    .team-badge {
+      background: #f0ffe0; border: 1px solid #c8f07a;
+      border-radius: 4px; font-size: 0.7rem; color: #444;
+      padding: 0.2rem 0.6rem;
+    }
+    .team-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.7; }
+    .patent-box {
+      max-width: 700px; margin: 3rem auto 0;
+      background: #fffbea; border: 1.5px solid #ffe066;
+      border-radius: 12px; padding: 1.2rem 2rem;
+      display: flex; align-items: center; gap: 1rem;
+      text-align: left;
+    }
+    .patent-box .patent-icon { font-size: 2rem; flex-shrink: 0; }
+    .patent-box .patent-text strong { color: #b8860b; font-size: 0.85rem; display: block; margin-bottom: 0.2rem; }
+    .patent-box .patent-text span { font-size: 0.8rem; color: #888; }
+
+    /* ===== CTA / REGISTER ===== */
+    #register { background: #faf9f5; }
+    .register-header { text-align: center; max-width: 700px; margin: 0 auto; }
+    .register-header p { color: var(--text-muted); margin-top: 1rem; }
+    .cta-join-badge {
+      display: inline-block;
+      background: #89e900;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.4rem 1.2rem;
+      border-radius: 999px;
+      margin-bottom: 1.8rem;
+      letter-spacing: 0.03em;
+    }
+    #register h2 {
+      font-size: clamp(2.6rem, 6vw, 3.75rem);
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+    #register .highlight { color: #89e900; }
+    .register-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    /* Section 5 — Plans */
+    #plans { background: #ffffff; padding: 80px 5% 100px; }
+    .cta-card-badge.free { color: #ffffff; }
+    .cta-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+    .cta-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 2.5rem 2rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+    }
+    .cta-card.featured { border-color: var(--primary); background: #f9ffe6; box-shadow: 0 4px 24px rgba(137,233,0,0.15); }
+    .cta-card-badge {
+      display: inline-block; background: var(--primary); color: #222;
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em;
+      padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 1rem;
+    }
+    .cta-card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text); }
+    .cta-card > p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.7; }
+    .cta-card .btn-primary, .cta-card .btn-secondary { width: 100%; justify-content: center; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 480px;
+      position: relative; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    }
+    .modal-close {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: var(--bg2); border: none; color: var(--text-muted);
+      font-size: 1rem; cursor: pointer; line-height: 1;
+      transition: all 0.2s; width: 28px; height: 28px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: var(--bg3); color: var(--text); }
+    .modal h3 { font-size: 1.4rem; margin-bottom: 0.4rem; color: var(--text); }
+    .modal .modal-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.6; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text); margin-bottom: 0.5rem; font-weight: 600; }
+    .form-group label span { color: #e74c3c; }
+    .form-group input {
+      width: 100%; background: var(--bg2);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 0.75rem 1rem; color: var(--text);
+      font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-group input:focus { border-color: var(--primary); background: #fff; }
+    .form-group input.error { border-color: #e74c3c; }
+    .form-error { font-size: 0.75rem; color: #e74c3c; margin-top: 0.35rem; display: none; }
+    .form-error.show { display: block; }
+    .privacy-box {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.5rem;
+    }
+    .privacy-box summary {
+      font-size: 0.8rem; color: var(--text-muted); cursor: pointer;
+      font-weight: 600; margin-bottom: 0;
+    }
+    .privacy-box[open] summary { margin-bottom: 0.8rem; }
+    .privacy-content { font-size: 0.75rem; color: var(--text-muted); line-height: 1.7; }
+    .privacy-content p { margin-bottom: 0.5rem; }
+    .consent-row {
+      display: flex; align-items: flex-start; gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px;
+      accent-color: var(--primary); cursor: pointer;
+    }
+    .consent-row label { font-size: 0.82rem; color: var(--text-muted); cursor: pointer; line-height: 1.5; }
+    .consent-row label strong { color: var(--text); }
+    .modal-submit {
+      width: 100%; background: var(--primary); color: #222;
+      border: none; border-radius: 8px; padding: 0.9rem;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      transition: background 0.2s; font-family: inherit;
+    }
+    .modal-submit:hover:not(:disabled) { background: var(--primary-dark); }
+    .modal-submit:disabled { opacity: 0.35; cursor: not-allowed; }
+    .modal-success {
+      text-align: center; padding: 1rem 0;
+      display: none;
+    }
+    .modal-success .success-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .modal-success h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text); }
+    .modal-success p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+
+    /* ===== INVEST ===== */
+    #invest { background: var(--bg); }
+    .invest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; max-width: 1000px; margin: 0 auto; }
+    .invest-content p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; margin-bottom: 1.5rem; }
+    .invest-points { list-style: none; margin-bottom: 2rem; }
+    .invest-points li {
+      display: flex; align-items: flex-start; gap: 0.8rem;
+      margin-bottom: 0.9rem; font-size: 0.88rem;
+    }
+    .invest-points li .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--primary-light); flex-shrink: 0; margin-top: 7px;
+    }
+    .invest-form {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 20px; padding: 2.5rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+    .invest-form h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .invest-form .sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 2rem; }
+    .invest-form .form-group select {
+      width: 100%; background: var(--bg2);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 0.75rem 1rem; color: var(--text);
+      font-size: 0.9rem; outline: none; font-family: inherit;
+      transition: border-color 0.2s; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1rem center;
+    }
+    .invest-form .form-group select:focus { border-color: var(--primary); background: #fff; }
+    .invest-form .form-group textarea {
+      width: 100%; background: var(--bg2);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 0.75rem 1rem; color: var(--text);
+      font-size: 0.9rem; outline: none; font-family: inherit;
+      transition: border-color 0.2s; resize: vertical; min-height: 100px;
+    }
+    .invest-form .form-group textarea:focus { border-color: var(--primary); background: #fff; }
+    .invest-submit {
+      width: 100%; background: #222; color: #fff;
+      border: none; border-radius: 8px; padding: 0.9rem;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .invest-submit:hover { background: var(--primary); color: #222; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #222; border-top: none;
+      padding: 3rem 5%; text-align: center;
+    }
+    .footer-logo { font-size: 1.2rem; font-weight: 900; color: var(--primary); margin-bottom: 0.5rem; letter-spacing: 0.08em; }
+    .footer-tagline { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-bottom: 2rem; }
+    .footer-links { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    .footer-links a { font-size: 0.8rem; color: rgba(255,255,255,0.4); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--primary); }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.2); }
+
+    /* ===== SCROLL OFFSET (fixed nav 보정) ===== */
+    section { scroll-margin-top: 70px; }
+    #trust-bar { scroll-margin-top: 70px; }
+
+    /* ===== HAMBURGER ===== */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--text); border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: fixed; top: 64px; left: 0; right: 0;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 1rem 5%; flex-direction: column; gap: 0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08); z-index: 99;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 0.9rem 0; font-size: 0.95rem; color: var(--text);
+      border-bottom: 1px solid var(--border); font-weight: 500;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover { color: #5ab800; }
+    .mobile-menu .mobile-cta {
+      margin-top: 0.8rem; background: var(--primary); color: #222;
+      padding: 0.8rem; border-radius: 8px; text-align: center;
+      font-weight: 700; border-bottom: none;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      section { padding: 70px 5%; }
+      .about-grid, .invest-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-visual { display: none; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-meta { gap: 1.5rem; padding: 1.2rem 1.5rem; }
+      .hero-meta-item .num { font-size: 1.4rem; }
+      .invest-grid { gap: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-logo">
+    ABOUT MY LOCAL
+  </div>
+  <div class="nav-links">
+    <a href="#about">서비스 소개</a>
+    <a href="#how">작동 방식</a>
+    <a href="#team">팀</a>
+    <a href="#invest">투자 문의</a>
+    <a href="#register" class="nav-cta">사전등록</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()" aria-label="메뉴">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- 모바일 메뉴 -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" onclick="closeMobile()">서비스 소개</a>
+  <a href="#how" onclick="closeMobile()">작동 방식</a>
+  <a href="#team" onclick="closeMobile()">팀</a>
+  <a href="#invest" onclick="closeMobile()">투자 문의</a>
+  <a href="#register" class="mobile-cta" onclick="closeMobile()">사전등록하기</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    출시 준비 중 · 베타 테스터 모집 중
+  </div>
+  <h1>
+    나의 동네를<br/>
+    <span class="line2">우리로 만드는 힘</span>
+  </h1>
+  <p class="hero-sub">
+    POL 위치 인증 기반, 진짜 내 동네 주민만이 만들 수 있는
+    살아있는 지역 정보 플랫폼. 작은 동네 이야기가 세상으로 퍼집니다.
+  </p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="openModal('pre')">
+      📬 사전등록하기
+    </button>
+    <button class="btn-secondary" onclick="openModal('beta')">
+      🔬 베타 테스터 신청
+    </button>
+  </div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <div class="num">2</div>
+      <div class="label">1차 서비스 지역<br/><span style="font-size:0.65rem;opacity:0.7">화성시 · 양천구</span></div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">50<sup>+</sup></div>
+      <div class="label">1차 베타 목표<br/><span style="font-size:0.65rem;opacity:0.7">사용자</span></div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="num">2026</div>
+      <div class="label">정식 출시 목표</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== TRUST BAR ===== -->
+<div id="trust-bar">
+  <div class="trust-items">
+    <div class="trust-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+      <span><strong>특허 출원 중</strong> — POL 위치 인증 기술</span>
+    </div>
+    <div class="trust-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      <span><strong>AI 팩트체크</strong> — 정보 신뢰도 검증</span>
+    </div>
+    <div class="trust-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      <span><strong>2023 예비창업패키지</strong> 선정팀</span>
+    </div>
+    <div class="trust-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span><strong>실 거주 인증 주민</strong> 전용 플랫폼</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <div class="bubble-demo">
+        <div class="bubble bubble-4">전국<br/>확산</div>
+        <div class="bubble bubble-3">광역시·도<br/>레벨</div>
+        <div class="bubble bubble-2">시·군·구<br/>레벨</div>
+        <div class="bubble bubble-1">우리<br/>동네</div>
+      </div>
+      <div class="bubble-label">버블업 로직:<br/>작은 동네 → 세상으로</div>
+    </div>
+    <div class="about-content">
+      <div class="section-label">문제 정의</div>
+      <h2>지역 정보는 많은데<br/>왜 <span class="highlight">신뢰할 수 없을까요?</span></h2>
+      <p style="margin-top:1.5rem;">
+        기존 지역 플랫폼들은 누구나 글을 쓸 수 있어 허위 정보와 상업적 게시물로 가득 찹니다.
+        진짜 그 동네에 사는 사람의 이야기를 찾기가 점점 어려워지고 있습니다.
+      </p>
+      <ul class="problem-list">
+        <li>
+          <span class="icon">❌</span>
+          <span>거주 인증 없이 누구나 올리는 지역 정보 → 신뢰도 제로</span>
+        </li>
+        <li>
+          <span class="icon">❌</span>
+          <span>좋은 지역 정보가 알고리즘에 묻혀 확산되지 못함</span>
+        </li>
+        <li>
+          <span class="icon">❌</span>
+          <span>지역 커뮤니티가 쪼개져 소통이 단절됨</span>
+        </li>
+        <li>
+          <span class="icon">✅</span>
+          <span><strong>ABOUT MY LOCAL</strong>은 POL 인증 주민만이 발행하고, AI와 공감으로 검증된 정보만 버블업됩니다</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section id="how">
+  <div class="how-header">
+    <div class="section-label">작동 방식</div>
+    <h2>어떻게 동네를<br/><span class="highlight">살아나게</span> 할까요?</h2>
+    <p>POL 인증부터 전국 확산까지, 4단계 버블업 로직</p>
+  </div>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">STEP 01</div>
+      <div class="step-icon">📍</div>
+      <h3>POL 위치 인증</h3>
+      <p>특허 기반 Point of Location 기술로 실제 거주 지역을 인증합니다. 진짜 이웃만 참여할 수 있습니다.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">STEP 02</div>
+      <div class="step-icon">✍️</div>
+      <h3>지역 정보 발행</h3>
+      <p>인증된 주민이 동네 소식, 정보, 이야기를 발행합니다. AI가 팩트체크로 신뢰도를 검증합니다.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">STEP 03</div>
+      <div class="step-icon">🔥</div>
+      <h3>버블업 로직</h3>
+      <p>공감과 반응이 쌓이면 글이 동 → 구 → 시 → 전국 단위로 자동 확산됩니다.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">STEP 04</div>
+      <div class="step-icon">🌱</div>
+      <h3>지역 가치 활성화</h3>
+      <p>살아있는 지역 정보가 쌓여 인구 유입과 지역 상권 활성화로 이어집니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="features-header">
+    <div class="section-label">핵심 기능</div>
+    <h2>ABOUT MY LOCAL만의<br/><span class="highlight">차별점</span></h2>
+    <p>단순한 지역 커뮤니티를 넘어, 인구 테크 플랫폼입니다</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-badge">특허 출원 중</div>
+      <div class="feature-icon">🔐</div>
+      <h3>POL 위치 인증</h3>
+      <p>GPS 기반의 단순 위치 확인이 아닌, 특허 기술로 실제 생활 반경을 정밀 인증합니다. 바람잡이, 허위 정보 발행자를 원천 차단합니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-badge">AI 기반</div>
+      <div class="feature-icon">🤖</div>
+      <h3>AI 팩트체크</h3>
+      <p>발행된 모든 지역 정보는 AI가 팩트체크합니다. 허위 정보와 상업적 게시물을 자동으로 걸러내어 플랫폼의 신뢰도를 유지합니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-badge">핵심 로직</div>
+      <div class="feature-icon">🫧</div>
+      <h3>버블업 확산 알고리즘</h3>
+      <p>좋은 정보는 더 많은 사람에게 닿아야 합니다. 공감과 반응 데이터를 기반으로 소단위에서 대단위로 자동 확산하는 독자적 알고리즘입니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-badge">인구 테크</div>
+      <div class="feature-icon">🏘️</div>
+      <h3>지역 가치 측정</h3>
+      <p>동네별 정보 활성화 지수, 주민 참여도, 관심도를 데이터화합니다. 지자체와 기업에 지역 인사이트를 제공하는 B2B 모델의 기반이 됩니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <h3>지역 지도 레이어</h3>
+      <p>지도 위에서 동네별 활성화 현황을 한눈에 확인합니다. 어떤 동네가 살아있는지 시각적으로 보여줍니다.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3>주민 네트워크</h3>
+      <p>단순한 정보 소비를 넘어, 인증된 이웃들과 실질적인 관계를 형성합니다. 진짜 동네 커뮤니티를 만듭니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS / ROADMAP ===== -->
+<section id="stats">
+  <div class="stats-header">
+    <div class="section-label">로드맵</div>
+    <h2>함께 만들어가는<br/><span class="highlight">성장 계획</span></h2>
+    <p class="text-muted" style="margin-top:0.5rem;">작지만 확실한 시작, 빠른 확장</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">2<sup>개</sup></div>
+      <div class="stat-label">1차 서비스 지역</div>
+      <div class="stat-note">화성시 · 양천구</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">50<sup>명</sup></div>
+      <div class="stat-label">1차 베타 목표</div>
+      <div class="stat-note">2026년 6월</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">200<sup>명</sup></div>
+      <div class="stat-label">2차 베타 목표</div>
+      <div class="stat-note">지역 확장 병행</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">확장 가능 지역</div>
+      <div class="stat-note">전국 모든 동네</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TEAM ===== -->
+<section id="team">
+  <div class="team-header">
+    <div class="section-label">팀 소개</div>
+    <h2>사람이 <span class="highlight">먼저입니다</span></h2>
+    <p>지역 소멸을 막겠다는 진심으로 시작한 팀입니다</p>
+  </div>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar">👤</div>
+      <div class="team-name">김인휘</div>
+      <div class="team-role">Founder & CEO</div>
+      <div class="team-badges">
+        <span class="team-badge">2023 예비창업패키지</span>
+        <span class="team-badge">팀아이디어 선정</span>
+      </div>
+      <p class="team-desc">지역 커뮤니티의 문제를 직접 겪으며 ABOUT MY LOCAL을 구상했습니다. POL 인증 기술과 버블업 로직으로 진짜 지역 활성화를 이루겠습니다.</p>
+    </div>
+  </div>
+  <div class="patent-box">
+    <div class="patent-icon">📋</div>
+    <div class="patent-text">
+      <strong>특허 출원 중 (POL 위치 인증 기술)</strong>
+      <span>Point of Location 기반 거주 인증 기술은 현재 특허 출원 절차가 진행 중입니다. 기술의 독창성과 법적 보호를 위해 정식 출원하였습니다.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: CTA JOIN ===== -->
+<section id="register">
+  <div class="register-header">
+    <div class="cta-join-badge">지금 합류하세요</div>
+    <h2>우리 동네가<br/><span class="highlight">바뀌는 첫 순간에</span></h2>
+    <p class="register-sub">사전등록 또는 베타 테스터로 참여해 지역 변화의 시작을 함께하세요</p>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: PLAN CARDS ===== -->
+<section id="plans">
+  <div class="cta-cards">
+    <div class="cta-card">
+      <div class="cta-card-badge free">FREE</div>
+      <h3>🖥 사전등록</h3>
+      <p>출시 소식을 가장 먼저 받아보세요. 정식 출시 시 얼리버드 혜택과 함께 알림을 드립니다.</p>
+      <ul style="list-style:none;margin-bottom:1.5rem;">
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;border-bottom:1px solid var(--border);">✓ 출시 알림 최우선 수신</li>
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;border-bottom:1px solid var(--border);">✓ 얼리버드 전용 혜택</li>
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;">✓ 서비스 업데이트 뉴스레터</li>
+      </ul>
+      <button class="btn-secondary" onclick="openModal('pre')">사전등록하기 →</button>
+    </div>
+    <div class="cta-card featured">
+      <div class="cta-card-badge">BETA · 2026년 6월</div>
+      <h3>🔬 베타 테스터</h3>
+      <p>6월 초기 베타 테스트에 직접 참여해 앱을 먼저 사용하고 서비스를 함께 만들어가세요. 화성시·양천구 거주자 우선 선발합니다.</p>
+      <ul style="list-style:none;margin-bottom:1.5rem;">
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;border-bottom:1px solid var(--border);">✓ 정식 출시 전 앱 최우선 접근</li>
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;border-bottom:1px solid var(--border);">✓ 베타 테스터 전용 뱃지 부여</li>
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;border-bottom:1px solid var(--border);">✓ 직접 피드백으로 서비스 개선 참여</li>
+        <li style="font-size:0.82rem;color:var(--text-muted);padding:0.3rem 0;">✓ 화성시·양천구 거주자 우선 선발</li>
+      </ul>
+      <button class="btn-primary" onclick="openModal('beta')">베타 테스터 신청하기 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INVEST ===== -->
+<section id="invest">
+  <div class="invest-grid">
+    <div class="invest-content">
+      <div class="section-label">투자 및 파트너십 문의</div>
+      <h2>함께 지역을<br/><span class="highlight">바꿀 파트너</span>를<br/>찾습니다</h2>
+      <p style="margin-top:1.5rem;">ABOUT MY LOCAL은 단순한 앱을 넘어 인구 테크 플랫폼입니다. 지역 소멸 위기 속에서 데이터 기반으로 지역 가치를 측정하고 활성화합니다.</p>
+      <ul class="invest-points">
+        <li><span class="dot"></span><span><strong>지자체 파트너십</strong> — 지역 활성화 데이터 제공, 정책 연계</span></li>
+        <li><span class="dot"></span><span><strong>지역 소상공인</strong> — 인증된 동네 주민 대상 마케팅 채널</span></li>
+        <li><span class="dot"></span><span><strong>부동산/개발사</strong> — 지역 인구 흐름 인사이트 데이터</span></li>
+        <li><span class="dot"></span><span><strong>초기 투자자</strong> — 인구 테크 · 지역 커머스 고성장 시장</span></li>
+        <li><span class="dot"></span><span><strong>미디어/콘텐츠사</strong> — 지역 콘텐츠 플랫폼 협업</span></li>
+      </ul>
+    </div>
+    <div class="invest-form" id="invest-form">
+      <h3>파트너십 · 투자 문의</h3>
+      <p class="sub">담당자가 직접 연락드립니다</p>
+      <div class="form-group">
+        <label>회사/기관명 <span>*</span></label>
+        <input type="text" id="invest-company" placeholder="(주)ABOUT MY LOCAL" />
+        <div class="form-error" id="invest-company-err">회사/기관명을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>담당자 이름 <span>*</span></label>
+        <input type="text" id="invest-name" placeholder="홍길동" />
+        <div class="form-error" id="invest-name-err">이름을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>이메일 <span>*</span></label>
+        <input type="email" id="invest-email" placeholder="hello@company.com" />
+        <div class="form-error" id="invest-email-err">올바른 이메일을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>연락처 <span>*</span></label>
+        <input type="tel" id="invest-phone" placeholder="010-0000-0000" />
+        <div class="form-error" id="invest-phone-err">연락처를 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>문의 유형 <span>*</span></label>
+        <select id="invest-type">
+          <option value="">선택해주세요</option>
+          <option value="invest">초기 투자</option>
+          <option value="local-gov">지자체 파트너십</option>
+          <option value="biz">지역 소상공인/기업 협업</option>
+          <option value="realestate">부동산/개발사</option>
+          <option value="media">미디어/콘텐츠 협업</option>
+          <option value="other">기타</option>
+        </select>
+        <div class="form-error" id="invest-type-err">문의 유형을 선택해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>문의 내용</label>
+        <textarea id="invest-msg" placeholder="협업 아이디어나 문의 내용을 자유롭게 작성해주세요"></textarea>
+      </div>
+      <div class="consent-row">
+        <input type="checkbox" id="invest-consent" />
+        <label for="invest-consent">개인정보 수집·이용에 동의합니다 <strong>(필수)</strong><br/><span style="font-size:0.75rem;opacity:0.7">수집된 정보는 문의 응대 목적으로만 사용되며, 6개월 후 파기됩니다.</span></label>
+      </div>
+      <!-- 에러 배너 -->
+      <div id="invest-error-banner" style="display:none; background:#fff; border:1.5px solid #e74c3c; border-radius:8px; padding:0.85rem 1.2rem; margin-bottom:1rem; display:none; align-items:center; gap:0.6rem;">
+        <span style="font-size:1.1rem;">⚠️</span>
+        <span style="color:#e74c3c; font-weight:700; font-size:0.9rem;">다시 한번 확인해주세요!</span>
+      </div>
+
+      <button class="invest-submit" onclick="submitInvest()">문의 보내기 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 투자문의 성공 화면 (전체 오버레이) ===== -->
+<div id="invest-success-overlay" style="display:none; position:fixed; inset:0; background:#fff; z-index:200; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem;">
+  <!-- 체크 원 -->
+  <div style="width:110px; height:110px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:2rem; box-shadow:0 8px 32px rgba(137,233,0,0.35);">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M14 27L22 35L38 18" stroke="#222" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2 style="font-size:1.8rem; font-weight:900; color:#222; margin-bottom:0.8rem;">문의가 정상적으로<br/>보내졌습니다!</h2>
+  <p style="color:#666; font-size:1rem; line-height:1.8; max-width:400px;">
+    담당자가 빠른 시일 내 직접 연락드리겠습니다.<br/>
+    ABOUT MY LOCAL과 함께해 주셔서 감사합니다.
+  </p>
+  <!-- 홈페이지로 돌아가기 버튼 (오른쪽 아래 고정) -->
+  <button onclick="goHome()" style="position:fixed; right:2rem; bottom:2rem; background:#222; color:#fff; border:none; border-radius:10px; padding:0.85rem 1.6rem; font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:0.5rem; box-shadow:0 4px 20px rgba(0,0,0,0.15); transition:background 0.2s; font-family:inherit;" onmouseover="this.style.background='#89e900';this.style.color='#222';" onmouseout="this.style.background='#222';this.style.color='#fff';">
+    ← 홈페이지로 돌아가기
+  </button>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">ABOUT MY LOCAL</div>
+  <div class="footer-tagline">나의 동네를 우리로 만드는 힘</div>
+  <div class="footer-links">
+    <a href="#about">서비스 소개</a>
+    <a href="#how">작동 방식</a>
+    <a href="#features">기능</a>
+    <a href="#team">팀</a>
+    <a href="#invest">투자 문의</a>
+    <a href="#register">사전등록</a>
+  </div>
+  <div class="footer-copy">
+    © 2026 ABOUT MY LOCAL. All rights reserved.<br/>
+    POL 위치 인증 기술 특허 출원 중<br/>
+    문의: ih021088@gmail.com
+  </div>
+</footer>
+
+<!-- ===== MODAL: 사전등록 / 베타 신청 ===== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- 사전등록 콘텐츠 -->
+    <div id="modal-pre">
+      <h3>📬 사전등록</h3>
+      <p class="modal-sub">출시 알림을 가장 먼저 받아보세요. 얼리버드 전용 혜택이 제공됩니다.</p>
+      <div id="pre-error-banner" style="display:none; background:#fff; border:1.5px solid #e74c3c; border-radius:8px; padding:0.85rem 1.2rem; margin-bottom:1rem; align-items:center; gap:0.6rem;">
+        <span style="font-size:1.1rem;">⚠️</span>
+        <span style="color:#e74c3c; font-weight:700; font-size:0.9rem;">다시 한번 확인해주세요!</span>
+      </div>
+      <div class="form-group">
+        <label>이름 <span>*</span></label>
+        <input type="text" id="pre-name" placeholder="홍길동" oninput="clearError('pre-name')" />
+        <div class="form-error" id="pre-name-err">이름을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>이메일 <span>*</span></label>
+        <input type="email" id="pre-email" placeholder="hello@email.com" oninput="clearError('pre-email')" />
+        <div class="form-error" id="pre-email-err">올바른 이메일을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>전화번호 <span>*</span></label>
+        <input type="tel" id="pre-phone" placeholder="010-0000-0000" oninput="clearError('pre-phone')" />
+        <div class="form-error" id="pre-phone-err">전화번호를 입력해주세요</div>
+      </div>
+      <details class="privacy-box">
+        <summary>개인정보 수집·이용 안내 보기</summary>
+        <div class="privacy-content">
+          <p><strong>수집 항목:</strong> 이름, 이메일, 전화번호</p>
+          <p><strong>수집 목적:</strong> 서비스 출시 알림 및 얼리버드 혜택 안내</p>
+          <p><strong>보유 기간:</strong> 서비스 출시 후 1년, 또는 동의 철회 시까지</p>
+          <p><strong>제3자 제공:</strong> 없음 (내부 목적으로만 사용)</p>
+        </div>
+      </details>
+      <div class="consent-row">
+        <input type="checkbox" id="pre-consent" />
+        <label for="pre-consent">
+          <strong>개인정보 수집·이용에 동의합니다 (필수)</strong><br/>
+          <span style="font-size:0.75rem;opacity:0.7">위 안내를 확인하였으며 동의합니다</span>
+        </label>
+      </div>
+      <button class="modal-submit" onclick="submitPre()">사전등록 완료하기</button>
+    </div>
+
+    <!-- 베타 신청 콘텐츠 -->
+    <div id="modal-beta" style="display:none;">
+      <h3>🔬 베타 테스터 신청</h3>
+      <p class="modal-sub">2026년 6월, 첫 번째 베타 테스트에 직접 참여하세요. 화성시·양천구 거주자를 우선 선발합니다.</p>
+      <div id="beta-error-banner" style="display:none; background:#fff; border:1.5px solid #e74c3c; border-radius:8px; padding:0.85rem 1.2rem; margin-bottom:1rem; align-items:center; gap:0.6rem;">
+        <span style="font-size:1.1rem;">⚠️</span>
+        <span style="color:#e74c3c; font-weight:700; font-size:0.9rem;">다시 한번 확인해주세요!</span>
+      </div>
+      <div class="form-group">
+        <label>이름 <span>*</span></label>
+        <input type="text" id="beta-name" placeholder="홍길동" oninput="clearError('beta-name')" />
+        <div class="form-error" id="beta-name-err">이름을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>이메일 <span>*</span></label>
+        <input type="email" id="beta-email" placeholder="hello@email.com" oninput="clearError('beta-email')" />
+        <div class="form-error" id="beta-email-err">올바른 이메일을 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>전화번호 <span>*</span></label>
+        <input type="tel" id="beta-phone" placeholder="010-0000-0000" oninput="clearError('beta-phone')" />
+        <div class="form-error" id="beta-phone-err">전화번호를 입력해주세요</div>
+      </div>
+      <div class="form-group">
+        <label>거주 지역</label>
+        <select id="beta-region" style="width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:0.75rem 1rem;color:var(--text);font-size:0.9rem;outline:none;font-family:inherit;">
+          <option value="">선택해주세요 (선택)</option>
+          <option value="화성시">화성시</option>
+          <option value="양천구">양천구</option>
+          <option value="기타">기타 지역</option>
+        </select>
+      </div>
+      <details class="privacy-box">
+        <summary>개인정보 수집·이용 안내 보기</summary>
+        <div class="privacy-content">
+          <p><strong>수집 항목:</strong> 이름, 이메일, 전화번호, 거주 지역</p>
+          <p><strong>수집 목적:</strong> 베타 테스터 선발 및 테스트 진행 관련 안내</p>
+          <p><strong>보유 기간:</strong> 베타 테스트 종료 후 6개월, 또는 동의 철회 시까지</p>
+          <p><strong>제3자 제공:</strong> 없음 (내부 목적으로만 사용)</p>
+        </div>
+      </details>
+      <div class="consent-row">
+        <input type="checkbox" id="beta-consent" />
+        <label for="beta-consent">
+          <strong>개인정보 수집·이용에 동의합니다 (필수)</strong><br/>
+          <span style="font-size:0.75rem;opacity:0.7">위 안내를 확인하였으며 동의합니다</span>
+        </label>
+      </div>
+      <button class="modal-submit" onclick="submitBeta()">베타 테스터 신청하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 사전등록 성공 오버레이 ===== -->
+<div id="pre-success-overlay" style="display:none; position:fixed; inset:0; background:#fff; z-index:200; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem;">
+  <div style="width:110px; height:110px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:2rem; box-shadow:0 8px 32px rgba(137,233,0,0.35);">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M14 27L22 35L38 18" stroke="#222" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2 style="font-size:1.8rem; font-weight:900; color:#222; margin-bottom:0.8rem;">사전등록이<br/>완료됐습니다!</h2>
+  <p style="color:#666; font-size:1rem; line-height:1.8; max-width:400px;">
+    출시 소식을 가장 먼저 전달드릴게요.<br/>
+    ABOUT MY LOCAL과 함께해 주셔서 감사합니다.
+  </p>
+  <button onclick="goHome()" style="position:fixed; right:2rem; bottom:2rem; background:#222; color:#fff; border:none; border-radius:10px; padding:0.85rem 1.6rem; font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:0.5rem; box-shadow:0 4px 20px rgba(0,0,0,0.15); font-family:inherit;" onmouseover="this.style.background='#89e900';this.style.color='#222';" onmouseout="this.style.background='#222';this.style.color='#fff';">
+    ← 홈페이지로 돌아가기
+  </button>
+</div>
+
+<!-- ===== 베타 신청 성공 오버레이 ===== -->
+<div id="beta-success-overlay" style="display:none; position:fixed; inset:0; background:#fff; z-index:200; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem;">
+  <div style="width:110px; height:110px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:2rem; box-shadow:0 8px 32px rgba(137,233,0,0.35);">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <path d="M14 27L22 35L38 18" stroke="#222" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2 style="font-size:1.8rem; font-weight:900; color:#222; margin-bottom:0.8rem;">베타 신청이<br/>완료됐습니다!</h2>
+  <p style="color:#666; font-size:1rem; line-height:1.8; max-width:400px;">
+    선발 결과는 이메일/문자로 안내드립니다.<br/>
+    진짜 지역 변화의 첫 번째 주인공이 되어주세요!
+  </p>
+  <button onclick="goHome()" style="position:fixed; right:2rem; bottom:2rem; background:#222; color:#fff; border:none; border-radius:10px; padding:0.85rem 1.6rem; font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:0.5rem; box-shadow:0 4px 20px rgba(0,0,0,0.15); font-family:inherit;" onmouseover="this.style.background='#89e900';this.style.color='#222';" onmouseout="this.style.background='#222';this.style.color='#fff';">
+    ← 홈페이지로 돌아가기
+  </button>
+</div>
+
+<script>
+  // ===== 모바일 메뉴 =====
+  function toggleMobile() {
+    const menu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('hamburger');
+    menu.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+  function closeMobile() {
+    document.getElementById('mobile-menu').classList.remove('open');
+    document.getElementById('hamburger').classList.remove('open');
+  }
+
+  // ===== MODAL =====
+  let currentModal = 'pre';
+
+  function openModal(type) {
+    currentModal = type;
+    document.getElementById('modal-overlay').classList.add('active');
+    document.getElementById('modal-pre').style.display = type === 'pre' ? 'block' : 'none';
+    document.getElementById('modal-beta').style.display = type === 'beta' ? 'block' : 'none';
+    document.getElementById('pre-success').style.display = 'none';
+    document.getElementById('beta-success').style.display = 'none';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  }
+
+  // ===== VALIDATION =====
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+  function validatePhone(phone) {
+    return /^[0-9\-\s+]{9,15}$/.test(phone.trim());
+  }
+
+  function showError(id) {
+    document.getElementById(id + '-err').classList.add('show');
+    document.getElementById(id).classList.add('error');
+  }
+  function clearError(id) {
+    document.getElementById(id + '-err').classList.remove('show');
+    document.getElementById(id).classList.remove('error');
+  }
+
+  // ===== PRE-REGISTER =====
+  function submitPre() {
+    let valid = true;
+    const name    = document.getElementById('pre-name').value.trim();
+    const email   = document.getElementById('pre-email').value.trim();
+    const phone   = document.getElementById('pre-phone').value.trim();
+    const consent = document.getElementById('pre-consent').checked;
+
+    if (!name)              { showError('pre-name');  valid = false; }
+    if (!validateEmail(email)) { showError('pre-email'); valid = false; }
+    if (!validatePhone(phone)) { showError('pre-phone'); valid = false; }
+    if (!consent)           { valid = false; }
+
+    if (!valid) {
+      const banner = document.getElementById('pre-error-banner');
+      banner.style.display = 'flex';
+      return;
+    }
+
+    // 성공 — 모달 닫고 전체 성공 화면
+    closeModal();
+    document.getElementById('pre-success-overlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ===== BETA =====
+  function submitBeta() {
+    let valid = true;
+    const name    = document.getElementById('beta-name').value.trim();
+    const email   = document.getElementById('beta-email').value.trim();
+    const phone   = document.getElementById('beta-phone').value.trim();
+    const consent = document.getElementById('beta-consent').checked;
+
+    if (!name)              { showError('beta-name');  valid = false; }
+    if (!validateEmail(email)) { showError('beta-email'); valid = false; }
+    if (!validatePhone(phone)) { showError('beta-phone'); valid = false; }
+    if (!consent)           { valid = false; }
+
+    if (!valid) {
+      const banner = document.getElementById('beta-error-banner');
+      banner.style.display = 'flex';
+      return;
+    }
+
+    // 성공 — 모달 닫고 전체 성공 화면
+    closeModal();
+    document.getElementById('beta-success-overlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ===== INVEST FORM =====
+  function submitInvest() {
+    let valid = true;
+    const company = document.getElementById('invest-company').value.trim();
+    const name    = document.getElementById('invest-name').value.trim();
+    const email   = document.getElementById('invest-email').value.trim();
+    const phone   = document.getElementById('invest-phone').value.trim();
+    const type    = document.getElementById('invest-type').value;
+    const consent = document.getElementById('invest-consent').checked;
+
+    if (!company) { document.getElementById('invest-company-err').classList.add('show'); document.getElementById('invest-company').classList.add('error'); valid = false; }
+    if (!name)    { document.getElementById('invest-name-err').classList.add('show');    document.getElementById('invest-name').classList.add('error');    valid = false; }
+    if (!validateEmail(email)) { document.getElementById('invest-email-err').classList.add('show'); document.getElementById('invest-email').classList.add('error'); valid = false; }
+    if (!validatePhone(phone)) { document.getElementById('invest-phone-err').classList.add('show'); document.getElementById('invest-phone').classList.add('error'); valid = false; }
+    if (!type)    { document.getElementById('invest-type-err').classList.add('show');    document.getElementById('invest-type').classList.add('error');    valid = false; }
+    if (!consent) { valid = false; }
+
+    // 실패 — 에러 배너 표시
+    if (!valid) {
+      const banner = document.getElementById('invest-error-banner');
+      banner.style.display = 'flex';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // 성공 — 에러 배너 숨기고 전체화면 성공 표시
+    document.getElementById('invest-error-banner').style.display = 'none';
+    document.getElementById('invest-success-overlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function goHome() {
+    ['invest-success-overlay','pre-success-overlay','beta-success-overlay'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+
+  // ===== NAV 스크롤 효과 =====
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 10) {
+      nav.style.boxShadow = '0 2px 20px rgba(0,0,0,0.1)';
+    } else {
+      nav.style.boxShadow = '0 1px 12px rgba(0,0,0,0.06)';
+    }
+  });
+
+  // ===== 간단한 페이드인 =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step-card, .feature-card, .team-card, .cta-card, .stat-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
